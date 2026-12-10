@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net8.0-windows</TargetFramework><UseWPF>true</UseWPF><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><AssemblyName>InternetApteka</AssemblyName></PropertyGroup>
+ <ItemGroup><ProjectReference Include="../Core/Apteka.Core.csproj"/><None Include="../App.config" Link="App.config" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
+</Project>
