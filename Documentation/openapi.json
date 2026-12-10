@@ -1,0 +1,1232 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Интернет - аптека",
+    "version": "v1"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "Диагностика"
+        ],
+        "summary": "Проверка работы сервера",
+        "description": "Учебная система Интернет-аптека. Даты операций передаются в ISO 8601. Доступ определяется текущей учетной записью, а не полями тела запроса.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Неверный формат или недопустимые значения параметров"
+          },
+          "500": {
+            "description": "Внутренняя ошибка. Ответ содержит code, message и traceId"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "Вход и регистрация"
+        ],
+        "summary": "Вход и получение Bearer-токена на 15 минут",
+        "description": "Учебная система Интернет-аптека. Даты операций передаются в ISO 8601. Доступ определяется текущей учетной записью, а не полями тела запроса.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Неверный формат или недопустимые значения параметров"
+          },
+          "500": {
+            "description": "Внутренняя ошибка. Ответ содержит code, message и traceId"
+          },
+          "409": {
+            "description": "Конфликт остатка, цены, версии записи или состояния заявки"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "tags": [
+          "Вход и регистрация"
+        ],
+        "summary": "Регистрация покупателя",
+        "description": "Учебная система Интернет-аптека. Даты операций передаются в ISO 8601. Доступ определяется текущей учетной записью, а не полями тела запроса.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Неверный формат или недопустимые значения параметров"
+          },
+          "500": {
+            "description": "Внутренняя ошибка. Ответ содержит code, message и traceId"
+          },
+          "409": {
+            "description": "Конфликт остатка, цены, версии записи или состояния заявки"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "Вход и регистрация"
+        ],
+        "summary": "Выход и отзыв токена",
+        "description": "Учебная система Интернет-аптека. Даты операций передаются в ISO 8601. Доступ определяется текущей учетной записью, а не полями тела запроса.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Неверный формат или недопустимые значения параметров"
+          },
+          "500": {
+            "description": "Внутренняя ошибка. Ответ содержит code, message и traceId"
+          },
+          "409": {
+            "description": "Конфликт остатка, цены, версии записи или состояния заявки"
+          }
+        }
+      }
+    },
+    "/api/v1/forms": {
+      "get": {
+        "tags": [
+          "Каталог и справочники"
+        ],
+        "summary": "Активные формы выпуска",
+        "description": "Учебная система Интернет-аптека. Даты операций передаются в ISO 8601. Доступ определяется текущей учетной записью, а не полями тела запроса.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FormaVypuska"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Неверный формат или недопустимые значения параметров"
+          },
+          "500": {
+            "description": "Внутренняя ошибка. Ответ содержит code, message и traceId"
+          }
+        }
+      }
+    },
+    "/api/v1/pharmacies": {
+      "get": {
+        "tags": [
+          "Каталог и справочники"
+        ],
+        "summary": "Активные аптеки и адреса получения",
+        "description": "Учебная система Интернет-аптека. Даты операций передаются в ISO 8601. Доступ определяется текущей учетной записью, а не полями тела запроса.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Apteka"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Неверный формат или недопустимые значения параметров"
+          },
+          "500": {
+            "description": "Внутренняя ошибка. Ответ содержит code, message и traceId"
+          }
+        }
+      }
+    },
+    "/api/v1/drugs": {
+      "get": {
+        "tags": [
+          "Каталог и справочники"
+        ],
+        "summary": "Каталог с поиском, ценовым фильтром и сортировкой",
+        "description": "Учебная система Интернет-аптека. Даты операций передаются в ISO 8601. Доступ определяется текущей учетной записью, а не полями тела запроса. sort: name, price, price-desc, available. availableOnly=true исключает нулевую доступность. minPrice и maxPrice задают включительный диапазон. Цена — максимальная цена действующих серий выбранной аптеки. Пагинация не реализована; API рассчитан на учебный объем данных.",
+        "parameters": [
+          {
+            "name": "pharmacyId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "formId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "availableOnly",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "minPrice",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          {
+            "name": "maxPrice",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CatalogItem"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Неверный формат или недопустимые значения параметров"
+          },
+          "500": {
+            "description": "Внутренняя ошибка. Ответ содержит code, message и traceId"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Каталог и справочники"
+        ],
+        "summary": "Создание · drugs",
+        "description": "Учебная система Интернет-аптека. Даты операций передаются в ISO 8601. Доступ определяется текущей учетной записью, а не полями тела запроса.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Preparat"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Токен отсутствует, истек, отозван или учетная запись отключена"
+          },
+          "403": {
+            "description": "Роль или аптечный пункт не разрешают операцию"
+          },
+          "400": {
+            "description": "Неверный формат или недопустимые значения параметров"
+          },
+          "500": {
+            "description": "Внутренняя ошибка. Ответ содержит code, message и traceId"
+          },
+          "409": {
+            "description": "Конфликт остатка, цены, версии записи или состояния заявки"
+          }
+        }
+      }
+    },
+    "/api/v1/drugs/{id}": {
+      "get": {
+        "tags": [
+          "Каталог и справочники"
+        ],
+        "summary": "Получение · drugs/{id:int}",
+        "description": "Учебная система Интернет-аптека. Даты операций передаются в ISO 8601. Доступ определяется текущей учетной записью, а не полями тела запроса.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pharmacyId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Неверный формат или недопустимые значения параметров"
+          },
+          "500": {
+            "description": "Внутренняя ошибка. Ответ содержит code, message и traceId"
+          },
+          "404": {
+            "description": "Запись не найдена или недоступна пользователю"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Каталог и справочники"
+        ],
+        "summary": "Изменение · drugs/{id:int}",
+        "description": "Учебная система Интернет-аптека. Даты операций передаются в ISO 8601. Доступ определяется текущей учетной записью, а не полями тела запроса.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Preparat"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Токен отсутствует, истек, отозван или учетная запись отключена"
+          },
+          "403": {
+            "description": "Роль или аптечный пункт не разрешают операцию"
+          },
+          "400": {
+            "description": "Неверный формат или недопустимые значения параметров"
+          },
+          "500": {
+            "description": "Внутренняя ошибка. Ответ содержит code, message и traceId"
+          },
+          "404": {
+            "description": "Запись не найдена или недоступна пользователю"
+          },
+          "409": {
+            "description": "Конфликт остатка, цены, версии записи или состояния заявки"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Каталог и справочники"
+        ],
+        "summary": "Деактивация · drugs/{id:int}",
+        "description": "Учебная система Интернет-аптека. Даты операций передаются в ISO 8601. Доступ определяется текущей учетной записью, а не полями тела запроса.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Токен отсутствует, истек, отозван или учетная запись отключена"
+          },
+          "403": {
+            "description": "Роль или аптечный пункт не разрешают операцию"
+          },
+          "400": {
+            "description": "Неверный формат или недопустимые значения параметров"
+          },
+          "500": {
+            "description": "Внутренняя ошибка. Ответ содержит code, message и traceId"
+          },
+          "404": {
+            "description": "Запись не найдена или недоступна пользователю"
+          },
+          "409": {
+            "description": "Конфликт остатка, цены, версии записи или состояния заявки"
+          }
+        }
+      }
+    },
+    "/api/v1/reservations": {
+      "get": {
+        "tags": [
+          "Заявки"
+        ],
+        "summary": "Получение · reservations",
+        "description": "Учебная система Интернет-аптека. Даты операций передаются в ISO 8601. Доступ определяется текущей учетной записью, а не полями тела запроса.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrderRow"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Токен отсутствует, истек, отозван или учетная запись отключена"
+          },
+          "403": {
+            "description": "Роль или аптечный пункт не разрешают операцию"
+          },
+          "400": {
+            "description": "Неверный формат или недопустимые значения параметров"
+          },
+          "500": {
+            "description": "Внутренняя ошибка. Ответ содержит code, message и traceId"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Заявки"
+        ],
+        "summary": "Создание · reservations",
+        "description": "Учебная система Интернет-аптека. Даты операций передаются в ISO 8601. Доступ определяется текущей учетной записью, а не полями тела запроса.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Уникальный ключ длиной до 100 символов. Повтор с тем же составом возвращает прежний номер заявки. Другой состав с тем же ключом дает 409.",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReservationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Заявка создана или возвращена при повторе. JSON: { id: номер }"
+          },
+          "401": {
+            "description": "Токен отсутствует, истек, отозван или учетная запись отключена"
+          },
+          "403": {
+            "description": "Роль или аптечный пункт не разрешают операцию"
+          },
+          "400": {
+            "description": "Неверный формат или недопустимые значения параметров"
+          },
+          "500": {
+            "description": "Внутренняя ошибка. Ответ содержит code, message и traceId"
+          },
+          "409": {
+            "description": "Конфликт остатка, цены, версии записи или состояния заявки"
+          }
+        }
+      }
+    },
+    "/api/v1/reservations/{id}": {
+      "get": {
+        "tags": [
+          "Заявки"
+        ],
+        "summary": "Получение · reservations/{id:int}",
+        "description": "Учебная система Интернет-аптека. Даты операций передаются в ISO 8601. Доступ определяется текущей учетной записью, а не полями тела запроса.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderRow"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Токен отсутствует, истек, отозван или учетная запись отключена"
+          },
+          "403": {
+            "description": "Роль или аптечный пункт не разрешают операцию"
+          },
+          "400": {
+            "description": "Неверный формат или недопустимые значения параметров"
+          },
+          "500": {
+            "description": "Внутренняя ошибка. Ответ содержит code, message и traceId"
+          },
+          "404": {
+            "description": "Запись не найдена или недоступна пользователю"
+          }
+        }
+      }
+    },
+    "/api/v1/reservations/{id}/cancel": {
+      "post": {
+        "tags": [
+          "Заявки"
+        ],
+        "summary": "Создание · reservations/{id:int}/cancel",
+        "description": "Учебная система Интернет-аптека. Даты операций передаются в ISO 8601. Доступ определяется текущей учетной записью, а не полями тела запроса.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Токен отсутствует, истек, отозван или учетная запись отключена"
+          },
+          "403": {
+            "description": "Роль или аптечный пункт не разрешают операцию"
+          },
+          "400": {
+            "description": "Неверный формат или недопустимые значения параметров"
+          },
+          "500": {
+            "description": "Внутренняя ошибка. Ответ содержит code, message и traceId"
+          },
+          "404": {
+            "description": "Запись не найдена или недоступна пользователю"
+          },
+          "409": {
+            "description": "Конфликт остатка, цены, версии записи или состояния заявки"
+          }
+        }
+      }
+    },
+    "/api/v1/reservations/{id}/status": {
+      "patch": {
+        "tags": [
+          "Заявки"
+        ],
+        "summary": "Изменение статуса · reservations/{id:int}/status",
+        "description": "Учебная система Интернет-аптека. Даты операций передаются в ISO 8601. Доступ определяется текущей учетной записью, а не полями тела запроса.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Токен отсутствует, истек, отозван или учетная запись отключена"
+          },
+          "403": {
+            "description": "Роль или аптечный пункт не разрешают операцию"
+          },
+          "400": {
+            "description": "Неверный формат или недопустимые значения параметров"
+          },
+          "500": {
+            "description": "Внутренняя ошибка. Ответ содержит code, message и traceId"
+          },
+          "404": {
+            "description": "Запись не найдена или недоступна пользователю"
+          },
+          "409": {
+            "description": "Конфликт остатка, цены, версии записи или состояния заявки"
+          }
+        }
+      }
+    },
+    "/api/v1/stocks": {
+      "get": {
+        "tags": [
+          "Товарные запасы"
+        ],
+        "summary": "Получение · stocks",
+        "description": "Учебная система Интернет-аптека. Даты операций передаются в ISO 8601. Доступ определяется текущей учетной записью, а не полями тела запроса.",
+        "parameters": [
+          {
+            "name": "pharmacyId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StockRow"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Токен отсутствует, истек, отозван или учетная запись отключена"
+          },
+          "403": {
+            "description": "Роль или аптечный пункт не разрешают операцию"
+          },
+          "400": {
+            "description": "Неверный формат или недопустимые значения параметров"
+          },
+          "500": {
+            "description": "Внутренняя ошибка. Ответ содержит code, message и traceId"
+          }
+        }
+      }
+    },
+    "/api/v1/stocks/{id}": {
+      "put": {
+        "tags": [
+          "Товарные запасы"
+        ],
+        "summary": "Изменение · stocks/{id:int}",
+        "description": "Учебная система Интернет-аптека. Даты операций передаются в ISO 8601. Доступ определяется текущей учетной записью, а не полями тела запроса.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Токен отсутствует, истек, отозван или учетная запись отключена"
+          },
+          "403": {
+            "description": "Роль или аптечный пункт не разрешают операцию"
+          },
+          "400": {
+            "description": "Неверный формат или недопустимые значения параметров"
+          },
+          "500": {
+            "description": "Внутренняя ошибка. Ответ содержит code, message и traceId"
+          },
+          "404": {
+            "description": "Запись не найдена или недоступна пользователю"
+          },
+          "409": {
+            "description": "Конфликт остатка, цены, версии записи или состояния заявки"
+          }
+        }
+      }
+    },
+    "/api/v1/receipts": {
+      "post": {
+        "tags": [
+          "Товарные запасы"
+        ],
+        "summary": "Создание · receipts",
+        "description": "Учебная система Интернет-аптека. Даты операций передаются в ISO 8601. Доступ определяется текущей учетной записью, а не полями тела запроса.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Токен отсутствует, истек, отозван или учетная запись отключена"
+          },
+          "403": {
+            "description": "Роль или аптечный пункт не разрешают операцию"
+          },
+          "400": {
+            "description": "Неверный формат или недопустимые значения параметров"
+          },
+          "500": {
+            "description": "Внутренняя ошибка. Ответ содержит code, message и traceId"
+          },
+          "409": {
+            "description": "Конфликт остатка, цены, версии записи или состояния заявки"
+          }
+        }
+      }
+    },
+    "/api/v1/reports/reservations": {
+      "get": {
+        "tags": [
+          "Отчеты"
+        ],
+        "summary": "Заявки за период в пределах полномочий сотрудника или администратора",
+        "description": "Учебная система Интернет-аптека. Даты операций передаются в ISO 8601. Доступ определяется текущей учетной записью, а не полями тела запроса.",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrderRow"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Токен отсутствует, истек, отозван или учетная запись отключена"
+          },
+          "403": {
+            "description": "Роль или аптечный пункт не разрешают операцию"
+          },
+          "400": {
+            "description": "Неверный формат или недопустимые значения параметров"
+          },
+          "500": {
+            "description": "Внутренняя ошибка. Ответ содержит code, message и traceId"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Apteka": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "hours": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "BasketItem": {
+        "type": "object",
+        "properties": {
+          "drugId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "expectedPrice": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CatalogItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "ingredient": {
+            "type": "string",
+            "nullable": true
+          },
+          "dosage": {
+            "type": "string",
+            "nullable": true
+          },
+          "form": {
+            "type": "string",
+            "nullable": true
+          },
+          "manufacturer": {
+            "type": "string",
+            "nullable": true
+          },
+          "prescription": {
+            "type": "boolean"
+          },
+          "available": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "price": {
+            "type": "number",
+            "format": "double"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "FormaVypuska": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LoginRequest": {
+        "type": "object",
+        "properties": {
+          "login": {
+            "type": "string",
+            "nullable": true
+          },
+          "password": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "OrderRow": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "buyer": {
+            "type": "string",
+            "nullable": true
+          },
+          "pharmacy": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "total": {
+            "type": "number",
+            "format": "double"
+          },
+          "items": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Preparat": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "manufacturerId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "categoryId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "formId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ingredient": {
+            "type": "string",
+            "nullable": true
+          },
+          "dosage": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "prescription": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ReceiptRequest": {
+        "type": "object",
+        "properties": {
+          "drugId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pharmacyId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "number": {
+            "type": "string",
+            "nullable": true
+          },
+          "expiresOn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "price": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RegisterRequest": {
+        "type": "object",
+        "properties": {
+          "login": {
+            "type": "string",
+            "nullable": true
+          },
+          "password": {
+            "type": "string",
+            "nullable": true
+          },
+          "fullName": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ReservationRequest": {
+        "type": "object",
+        "properties": {
+          "pharmacyId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BasketItem"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "StatusRequest": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "StockRequest": {
+        "type": "object",
+        "properties": {
+          "onHand": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "price": {
+            "type": "number",
+            "format": "double"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "StockRow": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "drug": {
+            "type": "string",
+            "nullable": true
+          },
+          "batch": {
+            "type": "string",
+            "nullable": true
+          },
+          "expiresOn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "onHand": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reserved": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "price": {
+            "type": "number",
+            "format": "double"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "available": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
+          },
+          "condition": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "type": "http",
+        "description": "Получите токен через /auth/login. Срок действия 15 минут.",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "security": [
+    {
+      "Bearer": [ ]
+    }
+  ]
+}
