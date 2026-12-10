@@ -1,0 +1,20 @@
+**/bin/
+**/obj/
+.vs/
+.idea/
+Готовое приложение/
+Готовый API/
+*.user
+*.suo
+*.lnk
+*.pdb
+*.mdf
+*.ldf
+*.bak
+*.log
+*.rar
+*.zip
+**/capture.txt
+**/error.txt
+App.local.config
+*.secrets.json
