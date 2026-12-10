@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net8.0-windows</TargetFramework><UseWPF>true</UseWPF><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+ <ItemGroup><None Include="../../Desktop/App.xaml" Link="StylesSource.xml" CopyToOutputDirectory="PreserveNewest" /><ProjectReference Include="../../Desktop/Apteka.Desktop.csproj" /></ItemGroup>
+</Project>
