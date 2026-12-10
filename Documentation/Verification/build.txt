@@ -1,0 +1,15 @@
+  Определение проектов для восстановления...
+  Восстановлен C:\Users\user\Desktop\Курсовой проект калинина\InternetApteka\Api\Apteka.Api.csproj (за 1,51 с).
+  Восстановлен C:\Users\user\Desktop\Курсовой проект калинина\InternetApteka\Core\Apteka.Core.csproj (за 1,51 с).
+  Восстановлен C:\Users\user\Desktop\Курсовой проект калинина\InternetApteka\InternetApteka.csproj (за 1,51 с).
+  Восстановлен C:\Users\user\Desktop\Курсовой проект калинина\InternetApteka\Checks\Apteka.Checks.csproj (за 1,51 с).
+  Apteka.Core -> C:\Users\user\Desktop\Курсовой проект калинина\InternetApteka\Core\bin\Release\net8.0\Apteka.Core.dll
+  Apteka.Checks -> C:\Users\user\Desktop\Курсовой проект калинина\InternetApteka\Checks\bin\Release\net8.0\Apteka.Checks.dll
+  Apteka.Api -> C:\Users\user\Desktop\Курсовой проект калинина\InternetApteka\Api\bin\Release\net8.0\Apteka.Api.dll
+  InternetApteka -> C:\Users\user\Desktop\Курсовой проект калинина\InternetApteka\bin\Release\net8.0-windows\InternetApteka.dll
+
+Сборка успешно завершена.
+    Предупреждений: 0
+    Ошибок: 0
+
+Прошло времени 00:00:02.71

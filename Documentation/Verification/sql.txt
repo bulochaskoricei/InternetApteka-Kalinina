@@ -1,0 +1,41 @@
+PASS: expired series excluded
+PASS: zero quantity rejected
+PASS: price change rejected
+PASS: failed order rolled back
+PASS: concurrent reservations cannot oversell
+PASS: idempotent reserve
+PASS: reserve changed once
+PASS: foreign orders hidden
+PASS: foreign cancel blocked
+PASS: customer cannot issue
+PASS: customer cannot access stock
+PASS: staff isolated by pharmacy
+PASS: stock cannot fall below reserved
+PASS: cancel is idempotent
+PASS: issue decrements once
+PASS: terminal status protected
+PASS: expired reservation released
+PASS: expiry preserves on-hand
+PASS: stale stock version rejected
+PASS: persistence survives reload
+PASS: passwords stored as PBKDF2 hashes
+PASS: admin cannot process pharmacy orders
+PASS: staff cannot administer users and dictionaries
+PASS: four sample orders created with different statuses
+PASS: sample history is not duplicated on restart
+PASS: sample initialization does not reserve stock twice
+PASS: new order appears immediately for buyer and pharmacy
+PASS: new order remains visible after service restart
+PASS: ingredient search finds exact record
+PASS: price interval respected
+PASS: descending price sort
+PASS: reversed price range rejected
+PASS: empty search result
+PASS: buyer cannot use staff report
+PASS: reversed report dates rejected
+PASS: report limited to employee pharmacy
+PASS: expired stock flagged and unavailable
+PASS: disabled account invalidates existing session
+PASS: batch expired after reservation cannot be issued
+PASS: expired batch reservation can be cancelled
+40 checks passed (SQL Server). Test data: C:\Users\user\AppData\Local\Temp\AptekaChecks_61981a7d-d8e7-493a-bfed-cd4ce2357f64
