@@ -1,0 +1,30 @@
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json.Nodes;
+internal static class HttpChecks
+{
+    public static async Task Run()
+    {
+        using var client = new HttpClient { BaseAddress = new Uri("http://127.0.0.1:5078") }; int passed = 0;
+        async Task<JsonNode?> Request(HttpMethod method, string path, int expected, object? body = null, string? token = null, string? key = null) { using var req = new HttpRequestMessage(method, path); if (body != null) req.Content = JsonContent.Create(body); if (token != null) req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token); if (key != null) req.Headers.Add("Idempotency-Key", key); using var res = await client.SendAsync(req); var text = await res.Content.ReadAsStringAsync(); if ((int)res.StatusCode != expected) throw new Exception($"{method} {path}: expected {expected}, got {(int)res.StatusCode}: {text}"); Console.WriteLine($"PASS HTTP {++passed}: {method} {path} => {expected}"); return string.IsNullOrWhiteSpace(text) ? null : JsonNode.Parse(text); }
+        void Check(bool value, string label) { if (!value) throw new Exception(label); Console.WriteLine($"PASS HTTP {++passed}: {label}"); }
+        async Task<string> Login(string login, string password) => (await Request(HttpMethod.Post, "/api/v1/auth/login", 200, new { login, password }))!["accessToken"]!.GetValue<string>();
+        await Request(HttpMethod.Get, "/health", 200); var spec = await Request(HttpMethod.Get, "/swagger/v1/swagger.json", 200); Check(spec!["paths"]!["/api/v1/reservations"]!["post"]!["parameters"]!.AsArray().Any(x => x!["name"]!.GetValue<string>() == "Idempotency-Key"), "OpenAPI documents required idempotency header");
+        await Request(HttpMethod.Get, "/api/v1/forms", 200); await Request(HttpMethod.Get, "/api/v1/pharmacies", 200);
+        var catalog = await Request(HttpMethod.Get, "/api/v1/drugs?pharmacyId=1&query=вещество%203", 200); Check(catalog!.AsArray().Count == 1, "search result has one drug");
+        var filtered = await Request(HttpMethod.Get, "/api/v1/drugs?pharmacyId=1&minPrice=130&maxPrice=160&availableOnly=true&sort=price", 200); Check(filtered!.AsArray().All(x => x!["price"]!.GetValue<decimal>() is >= 130 and <= 160 && x["available"]!.GetValue<int>() > 0), "API price and stock filters respected");
+        await Request(HttpMethod.Get, "/api/v1/drugs?pharmacyId=1&minPrice=200&maxPrice=100", 400); await Request(HttpMethod.Get, "/api/v1/reservations", 401); await Request(HttpMethod.Post, "/api/v1/auth/login", 401, new { login = "missing", password = "wrong" });
+        var buyer = await Login("pokupatel", "AptekaBuyer2026!"); var staff = await Login("sotrudnik", "AptekaStaff2026!"); var admin = await Login("admin", "AptekaAdmin2026!");
+        await Request(HttpMethod.Get, "/api/v1/stocks?pharmacyId=1", 403, token: buyer); await Request(HttpMethod.Get, "/api/v1/stocks?pharmacyId=2", 403, token: staff); await Request(HttpMethod.Get, "/api/v1/stocks?pharmacyId=1", 200, token: staff);
+        string suffix = Guid.NewGuid().ToString("N")[..10]; await Request(HttpMethod.Post, "/api/v1/auth/register", 201, new { login = "test_" + suffix, password = "TestBuyerPassword!", fullName = "Тестовый покупатель", phone = "" }); var other = await Login("test_" + suffix, "TestBuyerPassword!");
+        var basket = new { pharmacyId = 1, items = new[] { new { drugId = 1, quantity = 1, expectedPrice = 115 } } }; await Request(HttpMethod.Post, "/api/v1/reservations", 400, basket, buyer);
+        var order = await Request(HttpMethod.Post, "/api/v1/reservations", 201, basket, buyer, suffix); int id = order!["id"]!.GetValue<int>(); var repeated = await Request(HttpMethod.Post, "/api/v1/reservations", 201, basket, buyer, suffix); Check(repeated!["id"]!.GetValue<int>() == id, "HTTP retry returns same reservation");
+        await Request(HttpMethod.Get, "/api/v1/reservations/" + id, 404, token: other); await Request(HttpMethod.Post, $"/api/v1/reservations/{id}/cancel", 404, token: other);
+        await Request(HttpMethod.Patch, $"/api/v1/reservations/{id}/status", 403, new { status = "Выдана" }, buyer); await Request(HttpMethod.Patch, $"/api/v1/reservations/{id}/status", 403, new { status = "Подтверждена" }, admin);
+        await Request(HttpMethod.Patch, $"/api/v1/reservations/{id}/status", 409, new { status = "Выдана" }, staff); await Request(HttpMethod.Patch, $"/api/v1/reservations/{id}/status", 200, new { status = "Подтверждена" }, staff); await Request(HttpMethod.Patch, $"/api/v1/reservations/{id}/status", 200, new { status = "Готова к выдаче" }, staff); await Request(HttpMethod.Patch, $"/api/v1/reservations/{id}/status", 200, new { status = "Выдана" }, staff);
+        await Request(HttpMethod.Post, $"/api/v1/reservations/{id}/cancel", 409, token: buyer);
+        await Request(HttpMethod.Get, "/api/v1/reports/reservations?from=2026-01-01&to=2026-12-31", 200, token: staff); await Request(HttpMethod.Get, "/api/v1/reports/reservations?from=2026-12-10&to=2026-01-01", 400, token: staff); await Request(HttpMethod.Get, "/api/v1/reports/reservations?from=2026-01-01&to=2026-12-31", 403, token: buyer);
+        var drug = new { name = "HTTP тест " + suffix, manufacturerId = 1, categoryId = 1, formId = 1, ingredient = "Учебное вещество", dosage = "Учебная упаковка", description = "Проверка CRUD", prescription = false, isActive = true }; await Request(HttpMethod.Post, "/api/v1/drugs", 403, drug, buyer); var created = await Request(HttpMethod.Post, "/api/v1/drugs", 201, drug, admin); int did = created!["id"]!.GetValue<int>(); await Request(HttpMethod.Put, "/api/v1/drugs/" + did, 200, drug, admin); await Request(HttpMethod.Put, "/api/v1/drugs/999999", 404, drug, admin); await Request(HttpMethod.Delete, "/api/v1/drugs/" + did, 204, token: admin); await Request(HttpMethod.Get, $"/api/v1/drugs/{did}?pharmacyId=1", 404);
+        await Request(HttpMethod.Post, "/api/v1/auth/logout", 204, token: buyer); await Request(HttpMethod.Get, "/api/v1/reservations", 401, token: buyer); Console.WriteLine($"{passed} HTTP checks passed.");
+    }
+}
