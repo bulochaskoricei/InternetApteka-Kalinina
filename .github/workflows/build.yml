@@ -1,0 +1,12 @@
+name: Build and verify
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet build InternetApteka.sln --configuration Release
+      - run: dotnet run --project Checks/Apteka.Checks.csproj --configuration Release --no-build
